@@ -1,0 +1,44 @@
+# Fly.io config for the EWT archive listener.
+#
+# This is a long-running worker (no HTTP service) that:
+#   - holds an IMAP IDLE connection to Gmail
+#   - writes received alerts to Supabase
+#   - (later) pings Telegram on each alert
+#
+# Secrets (set via `fly secrets set KEY=value`):
+#   ANTHROPIC_API_KEY, IMAP_USER, IMAP_PASSWORD, DATABASE_URL,
+#   TELEGRAM_BOT_TOKEN (optional), TELEGRAM_CHAT_ID (optional)
+#
+# Non-secret env (set in [env] below):
+#   EWT_MODE, IMAP_HOST, IMAP_PORT, IMAP_FOLDER, ALERT_SENDER_DOMAIN,
+#   PARSER_MODEL, CLASSIFIER_MODEL, etc.
+
+app = "ewt-autotrader"            # change after `fly launch` if name clashes
+primary_region = "iad"            # Virginia — same region as Supabase us-east-1
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  EWT_MODE = "archive"
+  EWT_KILL_SWITCH = "false"
+  IMAP_HOST = "imap.gmail.com"
+  IMAP_PORT = "993"
+  IMAP_FOLDER = "INBOX"
+  ALERT_SENDER_DOMAIN = "elliottwavetrader.net"
+  PARSER_MODEL = "claude-sonnet-4-6"
+  CLASSIFIER_MODEL = "claude-haiku-4-5-20251001"
+  PARSER_CONFIDENCE_THRESHOLD = "0.85"
+  PYTHONUNBUFFERED = "1"
+
+# Single VM, smallest tier — IMAP IDLE is essentially idle CPU.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpus = 1
+
+# Always one machine running. Auto-restart on crash via Fly's machine API.
+[deploy]
+  strategy = "immediate"
+
+# No [http_service] block — this app exposes no public ports.

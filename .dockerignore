@@ -1,0 +1,35 @@
+# Exclude things from the Docker build context — keeps the image small
+# and prevents secrets from accidentally landing in the image layers.
+
+.git
+.github
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Secrets — set via `fly secrets set` instead
+.env
+.env.local
+.env.*.local
+
+# Local data / corpus
+eval/corpus/real_alerts.jsonl
+eval/labels_real.jsonl
+*.db
+*.sqlite
+
+# Dev tooling
+.vscode
+.idea
+*.swp
+*.swo
+
+# Docs aren't needed in the runtime image
+docs
+
+# Tests aren't needed in the runtime image
+tests
