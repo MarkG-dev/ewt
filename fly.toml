@@ -1,44 +1,40 @@
-# Fly.io config for the EWT archive listener.
+# fly.toml app configuration file generated for ewt on 2026-05-28T18:04:36Z
 #
-# This is a long-running worker (no HTTP service) that:
-#   - holds an IMAP IDLE connection to Gmail
-#   - writes received alerts to Supabase
-#   - (later) pings Telegram on each alert
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
-# Secrets (set via `fly secrets set KEY=value`):
-#   ANTHROPIC_API_KEY, IMAP_USER, IMAP_PASSWORD, DATABASE_URL,
-#   TELEGRAM_BOT_TOKEN (optional), TELEGRAM_CHAT_ID (optional)
-#
-# Non-secret env (set in [env] below):
-#   EWT_MODE, IMAP_HOST, IMAP_PORT, IMAP_FOLDER, ALERT_SENDER_DOMAIN,
-#   PARSER_MODEL, CLASSIFIER_MODEL, etc.
 
-app = "ewt-autotrader"            # change after `fly launch` if name clashes
-primary_region = "iad"            # Virginia — same region as Supabase us-east-1
+app = 'ewt'
+primary_region = 'iad'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
+
+[deploy]
+  strategy = 'immediate'
 
 [env]
-  EWT_MODE = "archive"
-  EWT_KILL_SWITCH = "false"
-  IMAP_HOST = "imap.gmail.com"
-  IMAP_PORT = "993"
-  IMAP_FOLDER = "INBOX"
-  ALERT_SENDER_DOMAIN = "elliottwavetrader.net"
-  PARSER_MODEL = "claude-sonnet-4-6"
-  CLASSIFIER_MODEL = "claude-haiku-4-5-20251001"
-  PARSER_CONFIDENCE_THRESHOLD = "0.85"
-  PYTHONUNBUFFERED = "1"
+  ALERT_SENDER_DOMAIN = 'elliottwavetrader.net'
+  CLASSIFIER_MODEL = 'claude-haiku-4-5-20251001'
+  EWT_KILL_SWITCH = 'false'
+  EWT_MODE = 'archive'
+  IMAP_FOLDER = 'INBOX'
+  IMAP_HOST = 'imap.gmail.com'
+  IMAP_PORT = '993'
+  PARSER_CONFIDENCE_THRESHOLD = '0.85'
+  PARSER_MODEL = 'claude-sonnet-4-6'
+  PYTHONUNBUFFERED = '1'
 
-# Single VM, smallest tier — IMAP IDLE is essentially idle CPU.
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "256mb"
+  size = 'shared-cpu-1x'
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
-
-# Always one machine running. Auto-restart on crash via Fly's machine API.
-[deploy]
-  strategy = "immediate"
-
-# No [http_service] block — this app exposes no public ports.
+  memory_mb = 256
